@@ -4,11 +4,13 @@ A one-handed instrument for Pebble Time 2 (Emery). The watch measures its tilt, 
 
 ![Tiny Theremin responding to simulated wrist movement on Emery](preview_emery.gif)
 
-## Phone tutorial
+## Phone settings and tutorial
 
-Open the settings gear for **Tiny Theremin** in the Pebble phone app. **How to play** illustrates the starting position, wrist roll, pitch bends and tuning. Choose **Show stills** or **Animate** to switch views. The guide starts with still images when the phone requests reduced motion.
+Open **Tiny Theremin → Settings** in the Pebble phone app. Under **Watch display**, choose **Dark** (the default) or **Light** and tap **Save**. The watch remembers the choice offline. Pebble SDK 4.44 does not expose the system dark mode setting to watchapps, so the instrument uses its own preference.
 
-The SDK bundles `config.html` in the PBW. The tutorial needs a Pebble mobile app that supports bundled settings pages. It works offline and sends no settings to the watch.
+**How to play** illustrates the starting position, wrist roll, pitch bends and tuning. The guide follows the phone webview’s color scheme and starts with still images when the phone requests reduced motion. Choose **Show stills** or **Animate** to switch views.
+
+The build embeds `config.html` in the phone’s PebbleKit JS bundle. Tapping the gear triggers `showConfiguration`, which opens the tutorial offline. Saving sends the theme through AppMessage. The phone resends it at launch in case the watch was disconnected.
 
 ## Playing
 
@@ -17,7 +19,7 @@ The SDK bundles `config.html` in the PBW. The tutorial needs a Pebble mobile app
 3. Keep the roll steady. With your elbow in place, raise the watch's three-button edge to glide higher, or lower it to glide deeper. On a left wrist this usually means lifting or lowering your hand. Moving your whole arm straight up without changing its angle leaves pitch unchanged.
 4. Make small up-and-down tilts for vibrato. Roll back to face-up to fade out. Back exits.
 
-The pitch spans A3 to A5 (220–880 Hz) across ±42° of tilt. Each semitone takes about 3.5°. The pitch stays continuous between notes. The clock follows the system's 12/24-hour preference. The note is the nearest semitone, and the frequency is rounded to whole hertz. The bottom scale runs from 50 cents flat to 50 cents sharp, with a mint marker within 5 cents of center. The animated trace shows pitch and relative volume. A dim wave previews the pitch in silence.
+The pitch spans A3 to A5 (220–880 Hz) across ±42° of tilt. Each semitone takes about 3.5°. The pitch stays continuous between notes. The clock follows the system's 12/24-hour preference. The note is the nearest semitone, and the frequency is rounded to whole hertz. The bottom scale runs from 50 cents flat to 50 cents sharp. Within 5 cents of center, the marker changes from orange to mint in dark mode or deep teal in light mode. The animated trace shows pitch and relative volume. A dim wave previews the pitch in silence.
 
 If you see **MUTED**, check Sounds & Haptics and Quiet Time on the watch. If the sound fades out at the extremes, bring your arm closer to level. Turning the watch over or letting your arm hang silences it.
 
@@ -42,7 +44,7 @@ pebble emu-accel gravity-z --emulator emery
 
 Install the built package from `build/tiny-theremin-pebble.pbw` or run `pebble install --cloudpebble` with a paired developer connection.
 
-After building, run `node tests/tutorial.js` to check the bundled tutorial, the animation toggle and the reduced-motion preference.
+After building, run `node tests/tutorial.js` to check the packaged settings handler, repeated opens, theme changes, cancellation, startup sync, the animation toggle and the reduced-motion preference.
 
 Run the host tests with a C11 compiler. They cover the gestures, tuning accuracy, oscillator continuity, partial stream writes, clock rollover and loss of sensor input.
 

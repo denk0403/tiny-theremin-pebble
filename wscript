@@ -1,3 +1,5 @@
+import json
+
 top = '.'
 out = 'build'
 
@@ -8,6 +10,10 @@ def options(ctx):
 
 def configure(ctx):
     ctx.load('pebble_sdk')
+
+
+def embed_tutorial(task):
+    task.outputs[0].write(json.dumps(task.inputs[0].read(encoding='utf-8')))
 
 
 def build(ctx):
@@ -22,5 +28,8 @@ def build(ctx):
         binaries.append({'platform': platform, 'app_elf': app_elf})
     ctx.env = bundle_env
     ctx.set_group('bundle')
-    ctx.pbl_bundle(binaries=binaries, js=ctx.path.ant_glob('src/pkjs/**/*.js'),
+    # Pebble's JS bundler resolves modules from build/js.
+    tutorial = ctx.path.find_or_declare('js/tutorial.json')
+    ctx(rule=embed_tutorial, source='config.html', target=tutorial)
+    ctx.pbl_bundle(binaries=binaries, js=ctx.path.ant_glob('src/pkjs/**/*.js') + [tutorial],
                    js_entry_file='src/pkjs/index.js')

@@ -17,7 +17,7 @@ typedef struct {
 
 typedef struct {
   uint32_t phase;
-  int step, gain;
+  int step, gain, mix;
 } Voice;
 
 // Returns false for a sample too far from 1 g to estimate orientation.

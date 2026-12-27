@@ -64,7 +64,8 @@ void audio_update(Tone tone) {
   s_input_ms = time_ms(NULL, NULL);
   if (s_open || !tone.gain || speaker_is_muted()) return;
   // If another sound owns the speaker, retry on the next motion sample.
-  if (!speaker_stream_open(SpeakerPcmFormat_16kHz_16bit, 85)) return;
+  // The oscillator now sets the level for each pitch, using full scale at A3.
+  if (!speaker_stream_open(SpeakerPcmFormat_16kHz_16bit, 100)) return;
   s_open = true;
   s_rest_ms = 0;
   s_render_ms = s_input_ms;

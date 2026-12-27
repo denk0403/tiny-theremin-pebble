@@ -23,10 +23,16 @@ The pitch spans A3 to A5 (220–880 Hz) across ±42° of tilt. Each semitone tak
 
 If you see **MUTED**, check Sounds & Haptics and Quiet Time on the watch. If the sound fades out at the extremes, bring your arm closer to level. Turning the watch over or letting your arm hang silences it.
 
+## Pitch balance
+
+At a steady wrist roll, the app gives low notes more signal and adds harmonics below A4 to help them carry through the watch speaker. The extra harmonics fade out as you glide up to A4. The volume curve follows the same wrist motion at every pitch.
+
+At the same roll, the digital RMS level of A3 is about 7.6 dB above A5. This is a starting point for the Time 2 speaker. Actual loudness depends on the watch and listening conditions.
+
 ## Implementation
 
 - The [accelerometer](https://developer.repebble.com/guides/events-and-services/accelerometer/) runs at 50 Hz. Elevation uses the X axis and length of the YZ projection. Roll uses the Y and Z axes. The app filters the two angles separately and ignores vibration and readings far from 1 g. A sudden acceleration can still cause a pitch wobble.
-- A fixed-point oscillator blends a sine wave with quiet second and third harmonics. Each 10 ms block ramps pitch and gain, preserving phase through bends. The [speaker](https://developer.repebble.com/guides/events-and-services/speaker/) receives signed 16-bit mono PCM at 16 kHz. An 80 ms startup batch reduces underruns. Brief rests keep the stream open for 400 ms.
+- A fixed-point oscillator blends two waveforms. Each 10 ms block ramps pitch, gain and waveform mix, preserving phase through bends. The [speaker](https://developer.repebble.com/guides/events-and-services/speaker/) receives signed 16-bit mono PCM at 16 kHz. The stream opens at 100, with gain applied in the samples. An 80 ms startup batch reduces underruns. Brief rests keep the stream open for 400 ms.
 - The screen has no controls. It redraws at most once every three accelerometer samples during play, plus a minute tick for the clock. Losing focus stops playback and releases the accelerometer.
 
 ## Build and test
@@ -46,7 +52,7 @@ Install the built package from `build/tiny-theremin-pebble.pbw` or run `pebble i
 
 After building, run `node tests/tutorial.js` to check the packaged settings handler, repeated opens, theme changes, cancellation, startup sync, the animation toggle and the reduced-motion preference.
 
-Run the host tests with a C11 compiler. They cover the gestures, tuning accuracy, oscillator continuity, partial stream writes, clock rollover and loss of sensor input.
+Run the host tests with a C11 compiler. They cover the gestures, tuning accuracy, pitch balance, peak levels, oscillator continuity, partial stream writes, clock rollover and loss of sensor input.
 
 ```sh
 cc -std=c11 -Wall -Wextra -Wno-unused-parameter -Itests/stubs -Isrc/c \

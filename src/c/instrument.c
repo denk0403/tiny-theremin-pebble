@@ -80,28 +80,50 @@ int frequency_centi_hz(int cents) {
   return hz100[i] + ((hz100[i + 1] - hz100[i]) * (cents % 100) + 50) / 100;
 }
 
-static int16_t s_wave[513];
+static int16_t s_low[513], s_high[513];
 
 void voice_init(void) {
-  // A mellow fundamental with just enough upper partials for a small speaker.
+  // The small speaker struggles with A3. Reinforce its pitch with harmonics
+  // at 440–1540 Hz, then blend back to the original waveform by A4.
+  // Both tables peak below full scale, so every blend fits in signed PCM.
   for (int i = 0; i <= 512; ++i) {
-    uint16_t a = i * (TRIG_MAX_ANGLE / 512);
-    s_wave[i] = (25 * sin_lookup(a) + 5 * sin_lookup((uint16_t)(2 * a))
-                 + 2 * sin_lookup((uint16_t)(3 * a))) / 64;
+    uint16_t a = (uint16_t)(i * (TRIG_MAX_ANGLE / 512));
+    int fundamental = sin_lookup(a);
+    int second = sin_lookup((uint16_t)(2 * a));
+    int third = sin_lookup((uint16_t)(3 * a));
+    s_low[i] = (32 * fundamental + 5 * second + 8 * third
+                + 2 * sin_lookup((uint16_t)(4 * a)) + 4 * sin_lookup((uint16_t)(5 * a))
+                + sin_lookup((uint16_t)(6 * a)) + 2 * sin_lookup((uint16_t)(7 * a))) / 64;
+    s_high[i] = (25 * fundamental + 5 * second + 2 * third) / 64;
   }
 }
 
+static inline int interpolate(const int16_t *wave, int index, int fraction) {
+  return wave[index] + ((wave[index + 1] - wave[index]) * fraction >> 8);
+}
+
 void voice_render(Voice *v, Tone tone, int16_t samples[BLOCK_SIZE]) {
-  // One turn is 2^32. Ramp both parameters without resetting phase on bends.
+  // One turn is 2^32. Ramp timbre along with pitch and roll to avoid clicks.
   int step = ((uint64_t)frequency_centi_hz(tone.cents) << 32) / (100 * SAMPLE_RATE);
-  int gain = tone.gain * 32;
-  if (!v->gain) v->step = step;
+  // 100% at A3, 85% at A4 (the old stream level), 55% at A5.
+  // Keep fractional gain between anchors so slow bends have no volume steps.
+  int lower = clamp(tone.cents, 0, 1200);
+  int upper = tone.cents - lower;
+  int gain = tone.gain * 32 * (8000 - lower - 2 * upper) / 8000;
+  int mix = lower * 32768 / 1200;
+  if (!v->gain) {
+    v->step = step;
+    v->mix = mix;
+  }
   int ds = (step - v->step) / BLOCK_SIZE;
   int start_gain = v->gain;
   for (int i = 0; i < BLOCK_SIZE; ++i) {
     int index = v->phase >> 23;
     int fraction = (v->phase >> 15) & 255;
-    int sample = s_wave[index] + ((s_wave[index + 1] - s_wave[index]) * fraction >> 8);
+    int low = interpolate(s_low, index, fraction);
+    int high = interpolate(s_high, index, fraction);
+    int blend = v->mix + (mix - v->mix) * (i + 1) / BLOCK_SIZE;
+    int sample = low + (((high - low) * blend) >> 15);
     v->gain = start_gain + (gain - start_gain) * (i + 1) / BLOCK_SIZE;
     v->step += ds;
     samples[i] = sample * v->gain >> 15;
@@ -109,4 +131,5 @@ void voice_render(Voice *v, Tone tone, int16_t samples[BLOCK_SIZE]) {
   }
   v->step = step;
   v->gain = gain;
+  v->mix = mix;
 }

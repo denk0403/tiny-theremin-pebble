@@ -64,6 +64,49 @@ static void pitch(void) {
   assert(samples[BLOCK_SIZE - 1] == 0);
 }
 
+// Measure 100 ms after the attack. Each reference note has an exact number
+// of cycles in this interval, so the result is independent of initial phase.
+static double steady_rms(int cents, int gain) {
+  Voice voice = {0};
+  Tone tone = {cents, gain};
+  int16_t samples[BLOCK_SIZE];
+  voice_render(&voice, tone, samples);
+  double energy = 0;
+  int crossings = 0, previous = samples[BLOCK_SIZE - 1];
+  for (int block = 0; block < 10; ++block) {
+    voice_render(&voice, tone, samples);
+    for (int i = 0; i < BLOCK_SIZE; ++i) {
+      if (previous <= 0 && samples[i] > 0) ++crossings;
+      previous = samples[i];
+      energy += (double)samples[i] * samples[i];
+    }
+  }
+  assert(crossings == frequency_centi_hz(cents) / 1000);
+  return sqrt(energy / (10 * BLOCK_SIZE));
+}
+
+static void balance(void) {
+  double low = steady_rms(0, 1024);
+  double mid = steady_rms(1200, 1024);
+  double high = steady_rms(2400, 1024);
+  double tilt_db = 20 * log10(low / high);
+  assert(low > mid && mid > high && tilt_db > 7 && tilt_db < 8);
+  assert(fabs(steady_rms(0, 256) / low - 0.25) < 0.001);
+  assert(fabs(steady_rms(2400, 256) / high - 0.25) < 0.001);
+
+  Voice voice = {0};
+  int16_t samples[BLOCK_SIZE];
+  int previous = 0;
+  for (int cents = 0; cents <= 2400; ++cents) {
+    voice_render(&voice, (Tone){cents, 1024}, samples);
+    for (int i = 0; i < BLOCK_SIZE; ++i) {
+      assert(abs(samples[i]) < 32500);
+      assert(abs(samples[i] - previous) < 11000);
+      previous = samples[i];
+    }
+  }
+}
+
 static AppTimer timer;
 static int now, due, opens, closes, writes;
 static bool muted, busy;
@@ -83,7 +126,7 @@ AppTimer *app_timer_register(uint32_t ms, void (*cb)(void *), void *data) {
 void app_timer_cancel(AppTimer *t) { t->callback = NULL; }
 bool speaker_is_muted(void) { return muted; }
 bool speaker_stream_open(int format, uint8_t volume) {
-  assert(format == SpeakerPcmFormat_16kHz_16bit && volume <= 100);
+  assert(format == SpeakerPcmFormat_16kHz_16bit && volume == 100);
   if (busy) return false;
   ++opens;
   return true;
@@ -148,6 +191,7 @@ int main(void) {
   voice_init();
   gestures();
   pitch();
+  balance();
   streaming();
-  puts("Gesture, tuning, oscillator and stream tests passed.");
+  puts("Gesture, tuning, oscillator, pitch balance and stream tests passed.");
 }

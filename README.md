@@ -4,6 +4,12 @@ A one-handed instrument for Pebble Time 2 (Emery). The watch measures its tilt, 
 
 ![Tiny Theremin responding to simulated wrist movement on Emery](preview_emery.gif)
 
+## Phone tutorial
+
+Open the settings gear for **Tiny Theremin** in the Pebble phone app. **How to play** illustrates the starting position, wrist roll, pitch bends and tuning. Choose **Show stills** or **Animate** to switch views. The guide starts with still images when the phone requests reduced motion.
+
+The SDK bundles `config.html` in the PBW. The tutorial needs a Pebble mobile app that supports bundled settings pages. It works offline and sends no settings to the watch.
+
 ## Playing
 
 1. Open Tiny Theremin and hold your forearm level, palm down, with the display facing the ceiling. This arms the instrument in silence. Repeat after a notification covers the app.
@@ -35,6 +41,8 @@ pebble emu-accel gravity-z --emulator emery
 ```
 
 Install the built package from `build/tiny-theremin-pebble.pbw` or run `pebble install --cloudpebble` with a paired developer connection.
+
+After building, run `node tests/tutorial.js` to check the bundled tutorial, the animation toggle and the reduced-motion preference.
 
 Run the host tests with a C11 compiler. They cover the gestures, tuning accuracy, oscillator continuity, partial stream writes, clock rollover and loss of sensor input.
 

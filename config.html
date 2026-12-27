@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Theremin · How to play</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --mint: #65ffbc;
+    --gold: #ffb461;
+    --line: #25403f;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: #080f11;
+    color: #f4f8f5;
+    font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  main { max-width: 32rem; margin: auto; padding: 24px 5.5% 44px }
+  @media (min-width: 500px) { main { padding-inline: 24px } }
+  header, h2, .brand { display: flex; align-items: center; gap: 10px }
+  header { justify-content: space-between; flex-wrap: wrap }
+  .brand, .number {
+    font: bold .8rem ui-monospace, Menlo, monospace;
+    letter-spacing: .09em;
+    color: var(--mint);
+  }
+  button {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    background: transparent;
+    color: #c0d4d0;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 600;
+    border: 0;
+    padding: 0 3px;
+    cursor: pointer;
+  }
+  button:focus-visible, summary:focus-visible { outline: 2px solid var(--mint) }
+  h1 { font-size: 2.25rem; line-height: 1.12; letter-spacing: -.04em; margin: 12px 0 0 }
+  h2 { font-size: 1.3rem; line-height: 1.3; letter-spacing: -.02em; margin: 0 }
+  .number { color: var(--gold); font-size: .95rem }
+  section { margin-top: 26px }
+  section + section { border-top: 1px solid var(--line); padding-top: 24px }
+  p { margin: 9px 0 0; color: #c7d6d6 }
+  strong { color: #f4f8f5 }
+  .illustration {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 15px 0 0;
+    border-radius: 16px;
+    background: radial-gradient(#24403d .8px, transparent 1px) center / 14px 14px, #0e2023;
+  }
+  text { font: 600 13px -apple-system, sans-serif; fill: #c7d6d6 }
+  .mint { fill: var(--mint) }
+  .gold { fill: var(--gold) }
+  details { margin-top: 25px; border-top: 1px solid var(--line); padding-top: 13px }
+  summary { font-weight: 600; cursor: pointer; padding: 10px 0; color: var(--mint) }
+  @keyframes roll {
+    0%, 10%, 100% { transform: rotate(0deg) }
+    45%, 65% { transform: rotate(48deg) }
+  }
+  @keyframes pitch {
+    0%, 5%, 50%, 100% { transform: rotate(0deg) }
+    23%, 30% { transform: rotate(-17deg) }
+    70%, 77% { transform: rotate(17deg) }
+  }
+  .moving #roll { animation: roll 4s ease-in-out infinite }
+  .moving #pitch { animation: pitch 5s ease-in-out infinite }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="33" height="24" viewBox="0 0 33 24" fill="none" aria-hidden="true">
+        <path d="M2 10v4m5-9v14M12 2v20m5-14v8m5-11v14m5-11v8m5-6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      TINY THEREMIN
+    </div>
+    <button type="button" id="motion"></button>
+  </header>
+  <h1>How to play</h1>
+  <p>Roll for volume. Tilt for pitch. Your watch plays the sound.</p>
+
+  <section>
+    <h2><span class="number">01</span> Start face up</h2>
+    <p>Open Tiny Theremin on your watch. Hold your forearm level, palm down, with the screen facing the ceiling. Start here each time you open the app or return from a notification.</p>
+    <svg class="illustration" viewBox="0 0 340 156" role="img" aria-label="Top view of a relaxed left hand, palm down, with the watch face up and the buttons toward the fingers.">
+      <path fill="#f1b990" stroke="#091518" stroke-width="2.5" stroke-linejoin="round"
+        d="M-2 34Q50 41 135 44Q155 45 177 36Q191 30 213 32L270 31Q286 32 282 42Q281 47 271 48L238 50L299 49Q314 49 312 59Q311 67 299 67L244 68L315 69Q330 70 327 80Q326 87 313 87L244 86L302 90Q316 91 313 100Q312 108 300 108L228 105Q236 111 252 120Q264 127 258 134Q252 141 238 136L193 117Q171 105 145 106Q59 111 -2 120Z"/>
+      <path d="M190 107Q212 103 228 105M235 49l-14 2m21 17h-19m20 18-18-2" stroke="#bd765d" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path fill="#d58b69" d="M0 106Q126 96 161 98L192 115Q167 103 145 105L0 119Z"/>
+      <path fill="#1e6663" d="M0 29L74 37L74 114L0 125Z"/>
+      <path d="M60 36V116M66 37V115" stroke="#50a59b" stroke-width="2"/>
+      <g transform="translate(126 75)">
+        <rect x="-21" y="-43" width="42" height="86" rx="6" fill="#24393b" stroke="#071314" stroke-width="3"/>
+        <path d="M-32 -11v11M32 -18v6m0 8v7m0 9v6" stroke="#d3e3d9" stroke-width="4" stroke-linecap="round"/>
+        <rect x="-30" y="-34" width="60" height="68" rx="12" fill="#05090a" stroke="#759896" stroke-width="3"/>
+        <text y="-12" text-anchor="middle" style="font-size:10px;fill:white">10:08</text>
+        <path d="M-22 -2Q-16 -6 -11 -2T0 -2T11 -2T22 -2" stroke="#65ffbc" stroke-width="2" fill="none"/>
+        <text y="18" text-anchor="middle" class="gold" style="font-size:17px;font-weight:700">A4</text>
+      </g>
+      <path d="M126 123v8H68" fill="none" stroke="#65ffbc" stroke-width="1.5"/>
+      <text x="20" y="136" class="mint">Silent</text>
+    </svg>
+  </section>
+
+  <section>
+    <h2><span class="number">02</span> Roll for volume</h2>
+    <p>Keep your elbow and hand at the same height. Turn your wrist as if checking the time. Roll about halfway to vertical for a strong <strong>A4</strong>. Either direction works.</p>
+    <svg class="illustration" viewBox="0 0 340 180" role="img" aria-label="Looking along the forearm, the watch turns from horizontal and silent to a 48 degree roll at full volume.">
+      <defs>
+        <g id="wrist">
+          <circle r="37" fill="#f1b990" stroke="#071416" stroke-width="3"/>
+          <circle r="39" fill="none" stroke="#395557" stroke-width="7"/>
+          <path d="M-27 -27L-34 -38M27 -27L34 -38" stroke="#5c7778" stroke-width="8"/>
+          <rect x="-33" y="-49" width="66" height="17" rx="6" stroke="#070e10" stroke-width="2" fill="#8aa3a1"/>
+          <path d="M-26 -48H26" stroke="#060d0e" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-25 -51H25" stroke="#65ffbc" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M-20 -40h5M-3 -40h6M15 -40h5" stroke="#152828" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <use href="#wrist" x="78" y="88"/>
+      <path d="M138 85h39m-8-8 8 8-8 8" stroke="#8aa9a5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <g transform="translate(249 88)">
+        <g id="roll" transform="rotate(48)"><use href="#wrist"/></g>
+        <path d="M0 -71A71 71 0 0 1 53 -47l-11 -2m11 2-1 -11" fill="none" stroke="#65ffbc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="78" y="158" text-anchor="middle">Face up · silent</text>
+      <text x="249" y="158" text-anchor="middle" class="mint">Rolled · louder</text>
+    </svg>
+    <p><strong>To stop,</strong> roll back until the screen faces the ceiling. The sound fades out.</p>
+  </section>
+
+  <section>
+    <h2><span class="number">03</span> Tilt for pitch</h2>
+    <p>Hold the roll steady and pivot at your elbow. Raise the watch’s <strong>three-button edge</strong> for a higher note. Lower that edge for a deeper note.</p>
+    <svg class="illustration" viewBox="0 0 340 214" role="img" aria-label="Side view on a left wrist. Pivot the forearm at the elbow to raise or lower the hand while maintaining the wrist roll.">
+      <path d="M43 107H315M43 107L251 43M43 107L251 171" fill="none" stroke="#456865" stroke-dasharray="4 5" stroke-width="1.5"/>
+      <g transform="translate(43 107)">
+        <g id="pitch" transform="rotate(-17)">
+          <path fill="#edb187" stroke="#051415" stroke-width="2.5" d="M0 -24Q52 -18 121 -15Q145 -15 159 -19Q173 -23 190 -18L227 -9Q236 -7 232 0Q231 3 224 3L202 1L222 8Q228 11 224 17Q221 21 213 19L179 13Q163 21 125 15Q64 16 0 24Z"/>
+          <path d="M202 1L182 -4M214 9L185 5" stroke="#b06c56" stroke-width="2" stroke-linecap="round"/>
+          <path fill="#216b67" stroke="#051415" stroke-width="2.5" d="M-2 -26L79 -21L79 21L-2 26A26 26 0 0 1 -2 -26"/>
+          <path d="M68 -20v40M73 -20v40" stroke="#5cafa3" stroke-width="2"/>
+          <rect x="104" y="-19" width="32" height="38" rx="4" fill="#2f4849" stroke="#051415" stroke-width="2"/>
+          <rect x="99" y="-27" width="42" height="37" rx="7" fill="#060e10" stroke="#8caaa8" stroke-width="2.5"/>
+          <path d="M104 -9Q108 -19 112 -9T120 -9T128 -9T136 -9" stroke="#65ffbc" fill="none" stroke-width="2"/>
+          <path d="M144 -22v4m0 7v4m0 7v4" stroke="#ffb461" stroke-linecap="round" stroke-width="3"/>
+        </g>
+      </g>
+      <circle cx="43" cy="107" r="7" fill="#0b2525" stroke="#65ffbc" stroke-width="2"/>
+      <path d="M43 117v42" stroke="#65ffbc" stroke-width="1.5"/>
+      <text x="43" y="178" text-anchor="middle">Elbow</text>
+      <path d="M299 93V52m-7 7 7-7 7 7M299 121v41m-7-7 7 7 7-7" stroke="#65ffbc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="292" y="32" class="mint" text-anchor="middle">Higher</text>
+      <text x="292" y="193" class="mint" text-anchor="middle">Lower</text>
+    </svg>
+    <p>The picture shows a left wrist. On your right wrist, the buttons may point toward your elbow. Follow the button edge either way.</p>
+  </section>
+
+  <section>
+    <h2><span class="number">04</span> Hold a note</h2>
+    <p>Try <strong>A4 at 440 Hz</strong>. Tilt slowly until the marker on the bottom of the watch turns mint near the center.</p>
+    <svg class="illustration" viewBox="0 0 340 96" role="img" aria-label="The tuning scale reads flat on the left, in tune in the center and sharp on the right.">
+      <path stroke="#48aaa0" stroke-width="2" d="M30 25v22m14-17v12m14-12v12m14-12v12m14-12v12m14-17v22m14-17v12m14-12v12m14-12v12m14-12v12M184 30v12m14-12v12m14-12v12m14-12v12m14-17v22m14-17v12m14-12v12m14-12v12m14-12v12m14-17v22"/>
+      <path d="M170 22v28" stroke="#65ffbc" stroke-width="7" stroke-linecap="round"/>
+      <g text-anchor="middle">
+        <text x="45" y="75">Flat</text>
+        <text x="170" y="75" class="mint">In tune</text>
+        <text x="295" y="75">Sharp</text>
+      </g>
+    </svg>
+    <p>For <strong>vibrato</strong>, rock the pitch a little above and below the note with tiny, even tilts. Keep the roll steady.</p>
+  </section>
+
+  <details>
+    <summary>Can’t hear anything?</summary>
+    <p>Go back to the level, face-up position, then roll slowly. If you roll too far or let your arm hang down, the sound fades out.</p>
+    <p>If the watch shows <strong>MUTED</strong>, check Sounds &amp; Haptics and Quiet Time on the watch. Check the speaker volume there, too.</p>
+  </details>
+</main>
+<script>
+  const button = document.getElementById('motion');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function setMotion(playing) {
+    document.body.classList.toggle('moving', playing);
+    button.textContent = playing ? 'Show stills' : 'Animate';
+  }
+  button.style.display = 'flex';
+  setMotion(!reduced.matches);
+  button.addEventListener('click', () => setMotion(!document.body.classList.contains('moving')));
+  if (reduced.addEventListener) {
+    reduced.addEventListener('change', () => setMotion(!reduced.matches));
+  }
+</script>
+</body>
+</html>

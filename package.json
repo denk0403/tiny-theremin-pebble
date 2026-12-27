@@ -1,7 +1,7 @@
 {
   "name": "tiny-theremin-pebble",
   "author": "Dennis Kats",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "keywords": ["pebble-app"],
   "dependencies": {},
@@ -10,6 +10,8 @@
     "uuid": "79c7efd8-b1b3-4fdb-bc21-5f11c0da08c2",
     "sdkVersion": "3",
     "enableMultiJS": true,
+    "capabilities": ["configurable"],
+    "configPage": "config.html",
     "targetPlatforms": ["emery"],
     "watchapp": { "watchface": false },
     "resources": {
